@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { fmtDate } from './format.js';
+import { randomSentence } from './randomSentences.js';
 
 const AUTO = '';
 
@@ -127,6 +128,10 @@ export default function TtsPage() {
           rows={7}
         />
         <div className="count-row">
+          {/* 고른 언어의 예문 하나 (자동 감지면 한국어) — 아무 문장으로나 바로 들어 볼 때 */}
+          <button type="button" className="link" onClick={() => setText(randomSentence(localeChoice || 'ko-KR', text))}>
+            랜덤 문장
+          </button>
           {usage?.dailyLimit != null && (
             <span>오늘 사용 {usage.usedToday.toLocaleString()} / {usage.dailyLimit.toLocaleString()}자</span>
           )}

@@ -218,6 +218,16 @@ test('서비스 전용 모델: 회원에게는 없는 것처럼, 그 서비스�
     assert.equal(blocked.status, 404);
     assert.equal(blocked.body.error.code, 'NOT_FOUND');
 
+    // 관리자 본인의 음성 생성 화면에는 전용 모델도 보이고 쓸 수 있다 (회원에게는 계속 숨김)
+    const adminList = (await a.json('GET', '/api/voice-models')).body.items;
+    assert.deepEqual(ids(adminList), ids([mine, shared]));
+    assert.equal(adminList.find((m) => m.id === mine.id).ownerService, 'shorts', '관리자 화면에서 전용 표시용');
+    assert.equal(adminList.find((m) => m.id === shared.id).ownerService, null);
+    assert.equal('ownerService' in (await member.json('GET', '/api/voice-models')).body.items[0], false, '회원에게는 공개 범위를 안 보낸다');
+    const own = await a.json('POST', '/api/tts', { text: '관리자', locale: 'ko-KR', voiceModelId: mine.id });
+    assert.equal(own.status, 200, JSON.stringify(own.body));
+    assert.equal(own.body.voiceModel.id, mine.id);
+
     // shorts: 전용 + 공용 둘 다 보이고 쓸 수 있다
     assert.deepEqual(ids((await (await svc('GET', '/api/internal/v1/catalog')).json()).voiceModels), ids([mine, shared]));
     const nar = await svc('POST', '/api/internal/v1/narrations', { segments: [{ id: 's1', text: '안녕하세요' }], locale: 'ko-KR', voiceModelId: mine.id });

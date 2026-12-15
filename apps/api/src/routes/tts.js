@@ -21,10 +21,13 @@ export function ttsRouter({ tts, voices, store, limits, paidGuard, voiceModels, 
   });
 
   // 목소리 변환에 쓸 수 있는 모델 (관리자가 올리고 켜 둔 것만, 파일 정보는 숨김)
+  // 회원: 공용 모델만. 관리자: 서비스 전용 모델까지 전부(본인 목소리를 본인 화면에서 쓰게) + 어느 서비스 전용인지
   router.get('/voice-models', (req, res) => {
+    const admin = req.user.role === 'admin';
+    const items = rvc.isEnabled() ? voiceModels.list({ includeAllServices: admin }) : [];
     res.json({
       rvcEnabled: rvc.isEnabled(),
-      items: rvc.isEnabled() ? voiceModels.list().map(({ id, name, defaultPitch, hasIndex }) => ({ id, name, defaultPitch, hasIndex })) : [],
+      items: items.map(({ id, name, defaultPitch, hasIndex, ownerService }) => ({ id, name, defaultPitch, hasIndex, ...(admin ? { ownerService } : {}) })),
     });
   });
 
@@ -58,6 +61,7 @@ export function ttsRouter({ tts, voices, store, limits, paidGuard, voiceModels, 
           voiceModelId: voiceModelId || undefined,
           pitch: pitch ?? undefined,
           userId: req.user.id,
+          anyOwner: req.user.role === 'admin', // 관리자는 서비스 전용 모델도 쓸 수 있다
         },
         // 비용 보호: 캐시에 없어 엔진을 실제로 부를 때만 일일 한도 검사
         {

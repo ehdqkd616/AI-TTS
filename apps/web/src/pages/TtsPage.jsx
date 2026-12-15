@@ -194,7 +194,7 @@ export default function TtsPage() {
               <select value={voiceModelId} onChange={(e) => chooseVoiceModel(e.target.value)}>
                 <option value="">사용 안 함</option>
                 {voiceModels.map((m) => (
-                  <option key={m.id} value={m.id}>{m.name}</option>
+                  <option key={m.id} value={m.id}>{m.name}{m.ownerService ? ` (${m.ownerService} 전용 · 관리자에게만 보임)` : ''}</option>
                 ))}
               </select>
               {voiceModel && <small className="muted">고른 보이스로 읽은 뒤 이 목소리로 바꿉니다. 시간이 조금 더 걸려요.</small>}

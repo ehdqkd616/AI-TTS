@@ -152,11 +152,12 @@ export class VoiceModels {
   /**
    * TTS에서 쓸 때: 켜져 있고, 부르는 쪽에 보이는 모델만. ownerService를 안 주면 회원(공용 모델)으로 본다.
    * 다른 서비스 전용 모델은 '사용 중지'가 아니라 아예 없는 것처럼 404 — 존재 자체를 알리지 않는다.
+   * anyOwner: 관리자 — 공개 범위와 무관하게 쓸 수 있다.
    */
-  getUsable(id, { ownerService = null } = {}) {
+  getUsable(id, { ownerService = null, anyOwner = false } = {}) {
     const row = this.get(id);
     const owner = row.owner_service ?? null;
-    if (owner !== null && owner !== VoiceModels.validateOwnerService(ownerService)) {
+    if (!anyOwner && owner !== null && owner !== VoiceModels.validateOwnerService(ownerService)) {
       throw new HttpError(404, '목소리 모델을 찾을 수 없습니다.', 'NOT_FOUND');
     }
     if (!row.enabled) throw new HttpError(400, '사용 중지된 목소리 모델입니다.', 'MODEL_DISABLED');

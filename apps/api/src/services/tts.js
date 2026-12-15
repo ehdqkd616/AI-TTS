@@ -22,13 +22,13 @@ export class TtsService {
    * 목소리 변환 모델 선택 해석. 피치를 안 주면 모델 기본 피치.
    * ownerService는 부르는 쪽(내부 서비스 이름, 회원이면 null) — 전용 모델을 가려내는 데 쓴다.
    */
-  resolveVoiceModel(voiceModelId, pitch, ownerService = null, override = null) {
+  resolveVoiceModel(voiceModelId, pitch, ownerService = null, override = null, anyOwner = false) {
     // 관리자 미리 듣기: 라우트가 이미 고른 모델(저장 안 된 설정 포함)을 그대로 쓴다
     if (override) return { model: override, pitch: pitch == null || pitch === '' ? override.defaultPitch : VoiceModels.validatePitch(pitch) };
     if (!voiceModelId) return { model: null, pitch: 0 };
     if (!this.voiceModels || !this.rvc) throw new HttpError(503, '목소리 변환 기능이 꺼져 있습니다.', 'RVC_DISABLED');
     this.rvc.assertEnabled();
-    const model = this.voiceModels.getUsable(voiceModelId, { ownerService });
+    const model = this.voiceModels.getUsable(voiceModelId, { ownerService, anyOwner });
     return { model, pitch: pitch == null || pitch === '' ? model.defaultPitch : VoiceModels.validatePitch(pitch) };
   }
 
@@ -74,12 +74,12 @@ export class TtsService {
    *   meterCall: 엔진에 요청을 보내기 직전(재시도마다) 호출 — 과금 계측. engineLimit 에러를 던지면 다음 후보로
    */
   async synthesize(
-    { text, locale, voiceId, speed = 1, format = 'mp3', normalizedText, userId, voiceModelId, pitch, ownerService = null, voiceModelOverride = null },
+    { text, locale, voiceId, speed = 1, format = 'mp3', normalizedText, userId, voiceModelId, pitch, ownerService = null, voiceModelOverride = null, anyOwner = false },
     { beforeEngine, allowsVoice, meterCall } = {},
   ) {
     this.validate({ text, speed, format });
     if (normalizedText != null) this.validate({ text: normalizedText, speed, format });
-    const conv = this.resolveVoiceModel(voiceModelId, pitch, ownerService, voiceModelOverride);
+    const conv = this.resolveVoiceModel(voiceModelId, pitch, ownerService, voiceModelOverride, anyOwner);
 
     const resolvedLocale = this.resolveLocale(text, locale);
     const candidates = this.voices.resolve(resolvedLocale, voiceId); // ④ 보이스 매핑 (+ fallback 순서)

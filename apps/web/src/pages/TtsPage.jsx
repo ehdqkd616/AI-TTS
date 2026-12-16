@@ -261,7 +261,7 @@ export default function TtsPage() {
             <li key={h.id}>
               <div className="h-text" title={h.text}>{h.text}</div>
               <div className="h-meta">
-                {h.locale} · {h.voiceId.split(':')[1]}{h.voiceModel ? ` → ${h.voiceModel.name}` : ''} · {h.speed}x · {fmtDate(h.createdAt)}
+                {h.locale} · {h.voiceId.split(':')[1]}{h.voiceModel ? ` → ${h.voiceModel.name}` : ''}{h.voiceModel?.pitch != null ? ` · 피치 ${h.voiceModel.pitch > 0 ? '+' : ''}${h.voiceModel.pitch}` : ''} · {h.speed}x · {fmtDate(h.createdAt)}
                 {h.status === 'failed' && <span className="tag error">실패</span>}
               </div>
               {h.audioUrl && (
